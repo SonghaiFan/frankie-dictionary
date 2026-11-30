@@ -33,7 +33,7 @@ def build(repo,out):
 <section class="section"><h2>{H(c['features_title'])}</h2><div class="features">{rows(c['features'])}</div></section>
 <section id="use" class="section"><h2>{H(c['workflow_title'])}</h2><ol class="steps">{''.join('<li><h3>'+H(a)+'</h3><p>'+H(b)+'</p></li>' for a,b in c['steps'])}</ol><p class="keyline"><kbd>←</kbd><kbd>→</kbd> / <kbd>Space</kbd> / <kbd>H</kbd> / <kbd>E</kbd> / <kbd>S</kbd> / <kbd>Esc</kbd></p></section>
 <section id="screens" class="section"><h2>{H(c['gallery_title'])}</h2><p>{H(c['gallery_note'])}</p><div class="gallery">{gallery}</div></section>
-<section id="start" class="section runtime"><div><h2>{H(c['start_title'])}</h2><p>{H(c['runtime'])}</p><p>{H(c['limits'])}</p><h3>{H(c['credit_title'])}</h3><p class="small">{H(c['credit_note'])}</p></div><div class="local"><h3>{H(c['local'])}</h3><pre><code>npm ci\nnpm run dev</code></pre><p>{H(c['local_note'])}</p><a href="https://github.com/{cfg['repository']}/blob/main/site/GUIDE.md">{H(c['guide'])} ↗</a></div></section></main>
+<section id="start" class="section runtime"><div><h2>{H(c['start_title'])}</h2><p>{H(c['runtime'])}</p><p>{H(c['limits'])}</p><h3>{H(c['credit_title'])}</h3><p class="small">{H(c['credit_note'])}</p></div></section></main>
 <footer class="shell"><a href="https://github.com/SonghaiFan"><img src="{pre}media/signature.svg" alt="Frankie" width="90" height="38"></a><span>{H(c['footer'])}</span><a href="https://github.com/{cfg['repository']}">{H(c['source'])} ↗</a></footer><script id="word-data" type="application/json">{json.dumps(words,ensure_ascii=False).replace('<','&lt;')}</script><script src="{pre}sample.js" defer></script></body></html>'''
         (dest/'index.html').write_text(body)
     print(out)
