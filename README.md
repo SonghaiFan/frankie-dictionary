@@ -1,31 +1,31 @@
-<h1 align="center"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/brand/icon-dark.svg"><img src=".github/brand/icon-light.svg" width="56" height="56" alt=""></picture><br>Blue Dictionary</h1>
+<h1 align="center"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/brand/icon-dark.svg"><img src=".github/brand/icon-light.svg" width="56" height="56" alt=""></picture><br>蓝色词典</h1>
 
-<p align="center"><b>Find a Chinese word, open its explanation, and listen or share it.</b></p>
+<p align="center"><b>查找中文词语，打开释义，再聆听或分享。</b></p>
 
-<p align="center"><a href="https://songhaifan.github.io/frankie-dictionary/">Introduction</a> · <a href="https://blue-dictionary.vercel.app">Open app</a> · <a href="docs/guide.md">Guide</a> · <a href="README.zh-CN.md">中文</a></p>
+<p align="center"><a href="https://songhaifan.github.io/frankie-dictionary/zh/">项目介绍</a> · <a href="https://blue-dictionary.vercel.app">打开应用</a> · <a href="docs/guide.md">使用指南</a></p>
 
-<p align="center"><img src="docs/readme/assets/current-mobile.png" width="320" alt="Blue Dictionary — actual application interface"></p>
+<p align="center"><img src="docs/readme/assets/current-mobile.png" width="320" alt="蓝色词典应用界面"></p>
 
-## What it does
+## 可以做什么
 
-- Search the bundled word collection with fuzzy matching.
-- Browse neighboring entries or discover a random word.
-- Play available audio and share an individual word view.
+- 使用模糊匹配搜索内置词库。
+- 浏览相邻词条，或随机发现一个词语。
+- 播放可用的音频，并分享单独的词条页面。
 
-## Run locally
+## 本地运行
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Open the address printed by Next.js, normally http://localhost:3000.
+打开 Next.js 输出的地址，通常为 http://localhost:3000。
 
-## Before you start
+## 开始之前
 
-The word collection is bundled with the app. Audio is available for entries that provide it; explanations and playback controls live in the word-card view.
+词库随应用一起提供。部分词条带有音频；释义与播放控件都在词条卡片中。
 
-## For developers
+## 开发说明
 
 ```sh
 npm run lint
@@ -33,7 +33,7 @@ npm run build
 npm start
 ```
 
-[Project guide](docs/guide.md) · [Artwork](docs/readme/README.md)
+[项目指南](docs/guide.md) · [Banner 维护](docs/readme/README.md)
 
 ---
 
