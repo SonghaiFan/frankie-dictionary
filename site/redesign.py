@@ -45,7 +45,7 @@ def apply(repo, out):
         text = re.sub(r'<script\b[^>]*>.*?</script>', '', text, flags=re.S)
         text = re.sub(r'(<meta (?:name="description"|property="og:description") content=")[^"]*(">)', lambda m: m[1] + H(s['intro'], quote=True) + m[2], text)
         text = text.replace('</head>', f'<link rel="stylesheet" href="{pre}landing.css?v={css_hash}"></head>')
-        for target, label in zip(('idea','use','screens'), s['nav']):
-            new_target = 'start' if target == 'screens' else target
+        for (target, new_target), label in zip(
+                (('idea', 'idea'), ('features', 'use'), ('screens', 'start')), s['nav']):
             text = re.sub(f'<a href="#{target}">.*?</a>', f'<a href="#{new_target}">{label}</a>', text)
         page.write_text(text)
