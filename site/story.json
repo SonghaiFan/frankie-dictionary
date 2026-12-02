@@ -1,0 +1,126 @@
+{
+  "en": {
+    "title": "Familiar words.<br>Unexpected meanings.",
+    "intro": "A blue page for personal interpretations of everyday language. This is the story of the collection, its sources, and the small web app that carries it.",
+    "open": "Enter Blue Dictionary",
+    "caption": "An actual card from the app. The interpretation and the collection’s source credit remain together.",
+    "chapters": [
+      {
+        "id": "idea",
+        "label": "The source",
+        "title": "A word can hold a feeling.",
+        "paragraphs": [
+          "Blue Dictionary grew from an appreciation of the blogger 上山养大猫. The app acknowledges that inspiration in its footer. In the publisher’s introduction to <cite>非典型词语释义</cite>, the work is placed alongside the ‘人类说明指南’ series published under that name on Xiaohongshu and Douyin. <a href=\"#source-1\">[1]</a>",
+          "The collection’s entry for 晚安, ‘good night’, offers 每天聊天的存档点: a save point for the day’s conversation. That short metaphor moves attention from what a phrase conventionally means to what saying it can feel like. Here, ‘dictionary’ is a literary invitation. These are personal reinterpretations, rather than authoritative definitions. <a href=\"#source-2\">[2]</a>"
+        ]
+      },
+      {
+        "id": "credits",
+        "label": "The collection",
+        "title": "The credit belongs to the reading.",
+        "paragraphs": [
+          "A record holds five separate things: a Chinese word, an English label, a Chinese interpretation, an English paraphrase, and a source credit. The source credit travels with the reading, naming the voice the collection associates with it. <a href=\"#source-2\">[2]</a>",
+          "上山养大猫 appears throughout the bundled collection, alongside other names and some records labelled 蓝色词典ai. Each record carries the credit supplied by the collection. The app’s author, the credited sources, and the words themselves retain their own places in the publication.",
+          "Keeping the credit visible leaves a little of that distinction intact. A blue card may feel like one continuous publication, but the writing it gathers comes with different names."
+        ]
+      },
+      {
+        "id": "use",
+        "label": "The implementation",
+        "title": "Finding a word, not writing one.",
+        "paragraphs": [
+          "The reading surface is built with React in a Next.js app. Its words arrive as a bundled JavaScript dataset. Search passes that dataset to Fuse, matching three fields: the Chinese word, its English label, and its credited source. The configured threshold is 0.2. <a href=\"#source-3\">[3]</a>",
+          "This search path finds stored records through approximate text matching. It does not ask a language model to compose a new interpretation. That distinction matters here: an AI label on a stored entry describes the collection’s attribution, not a live generation step in the search interface."
+        ]
+      },
+      {
+        "id": "screens",
+        "label": "Beyond the screen",
+        "title": "What travels with a card?",
+        "paragraphs": [
+          "For an image export, the browser takes the rendered card’s DOM through html2canvas, draws it onto a canvas at twice the scale, then creates a PNG. This is a reconstruction of the page’s elements, rather than a photograph of the browser window; fonts and supported CSS affect the result. The rendered card includes its source credit. <a href=\"#source-4\">[4]</a>",
+          "A shared link carries less: the Chinese word in a <code>?word=</code> parameter. On opening it, the app finds the first stored record with that word. Because the dataset has repeated word labels, a link identifies a word rather than a unique record. Native sharing is used when available, with a clipboard fallback. <a href=\"#source-5\">[5]</a>",
+          "Favorites stay in this browser’s local storage. They do not create a cloud library. The modest shape of the app follows from these choices: a local collection, a reading surface, an image or a link to pass along. The meaning remains someone’s interpretation, with a name beside it."
+        ]
+      }
+    ],
+    "codecaption": "The actual search configuration, abridged from useFuseSearch.js.",
+    "sourcesTitle": "Sources & reading notes",
+    "sourcesIntro": "The creator inspiration is confirmed by the project owner and the app’s acknowledgment. The publisher supplies the cultural context and further reading below. Credits and English paraphrases are presented as stored in the collection, without independent attribution or translation verification, or an implied partnership or permission.",
+    "sourceLabels": [
+      "People’s Posts and Telecommunications Press: book and author introduction",
+      "Bundled collection and app acknowledgment",
+      "Search hook · Fuse 7.0 implementation",
+      "Card rendering and export · html2canvas documentation",
+      "Word-link resolution and browser sharing"
+    ],
+    "closing": "Made by 范松海 · Frank. A small web publication about words and the people behind their readings.",
+    "nav": [
+      "Origins",
+      "Making",
+      "Notes"
+    ]
+  },
+  "zh": {
+    "title": "给日常的词，<br>另一种解释。",
+    "intro": "一页蓝色，收下对日常词语的私人理解。这里介绍词集的来处、保留下来的署名，以及承载它的那个小小网页。",
+    "open": "打开蓝色词典",
+    "caption": "应用中的真实卡片。创作重释与词集所标注的出处，一起留在画面里。",
+    "chapters": [
+      {
+        "id": "idea",
+        "label": "来处",
+        "title": "一个词，也可以装下一种感受。",
+        "paragraphs": [
+          "蓝色词典的灵感来自博主上山养大猫，应用页脚也明确向其致谢。人民邮电出版社在《非典型词语释义》的作者介绍中，将这位创作者与其在小红书、抖音发布的“人类说明指南”系列联系起来。这为理解这类文字提供了一条具体的来路。<a href=\"#source-1\">[1]</a>",
+          "词集中，“晚安”被写成“每天聊天的存档点”。短短一句，把注意力从一个词通常表示什么，移向了说出它时的感受。这里的“词典”，更像是一份文学性的邀请：读到的是私人重释，而非具有规范性的词语定义。<a href=\"#source-2\">[2]</a>"
+        ]
+      },
+      {
+        "id": "credits",
+        "label": "词集",
+        "title": "署名，也是阅读的一部分。",
+        "paragraphs": [
+          "一条记录分成五个字段：中文词名、英文词名、中文释义、英文释义，以及出处。出处随文字一同保留，说明词集把这段阅读归于谁。英文转述也作为独立内容存储，而不是阅读时即时翻译。<a href=\"#source-2\">[2]</a>",
+          "上山养大猫的名字在词集中多次出现，也有其他署名，以及标为“蓝色词典ai”的记录。每条记录都带着词集原有的出处标注，让应用作者、词条署名与文字本身，保有各自的位置。",
+          "让出处在卡片上保持可见，便保留了这层区别。统一的蓝色让它们成为一份连贯的读物，署名则提醒我们：读物里有不同的声音。"
+        ]
+      },
+      {
+        "id": "use",
+        "label": "实现",
+        "title": "搜索找到词，不续写词。",
+        "paragraphs": [
+          "阅读界面由 React 构建，运行在 Next.js 应用中；词条来自随应用打包的 JavaScript 数据集。搜索把这份数据交给 Fuse，匹配中文词名、英文词名与出处三个字段，阈值设为 0.2。<a href=\"#source-3\">[3]</a>",
+          "这条搜索路径做的是近似文本匹配，从已存储的记录中找结果，并不调用语言模型即时生成解释。词库里某条记录带有 AI 标注，与搜索时是否发生生成，是两件需要分开理解的事。"
+        ]
+      },
+      {
+        "id": "screens",
+        "label": "离开屏幕",
+        "title": "一张卡片，带走什么？",
+        "paragraphs": [
+          "导出图片时，浏览器把已渲染卡片的 DOM 交给 html2canvas，以两倍比例绘入画布，再生成 PNG。它根据页面元素重建图像，并非直接拍摄浏览器窗口，因此字体与 CSS 支持情况会影响结果。卡片上已显示的出处，也在这份渲染内容之中。<a href=\"#source-4\">[4]</a>",
+          "分享链接携带的内容更少：只有 <code>?word=</code> 参数里的中文词名。打开链接时，应用找到词库中第一个同名记录。由于词集中存在重复词名，链接指向的是一个词，而不是拥有唯一标识的一条记录。支持原生分享时使用分享面板，否则回到剪贴板路径。<a href=\"#source-5\">[5]</a>",
+          "收藏则留在当前浏览器的本地存储里，没有形成云端书库。这些选择也决定了应用的尺度：一份本地词集、一个阅读界面，以及能够递给别人的图片或链接。被带走的依旧是某个人的理解，旁边留着一个名字。"
+        ]
+      }
+    ],
+    "codecaption": "实际搜索配置，节选自 useFuseSearch.js。",
+    "sourcesTitle": "来源与阅读备注",
+    "sourcesIntro": "灵感来源由项目拥有者说明，并与应用致谢相互印证；下列出版社介绍提供创作者的公开背景与延伸阅读。出处与英文转述按词集原数据呈现，未经独立逐条核实，不据此推断合作关系或使用许可。",
+    "sourceLabels": [
+      "人民邮电出版社：图书与作者介绍",
+      "内置词集与应用致谢",
+      "搜索 Hook · Fuse 7.0 实现",
+      "卡片渲染与导出 · html2canvas 文档",
+      "词名链接解析与浏览器分享"
+    ],
+    "closing": "范松海 · Frank 制作。一份关于词语，也关于解释它们的人的小小网页读物。",
+    "nav": [
+      "来处",
+      "实现",
+      "备注"
+    ]
+  }
+}
