@@ -22,9 +22,15 @@
   - **词名分享链接**：链接携带 `?word=<中文词名>` 参数，打开时在 [`app/page.jsx`](app/page.jsx) 中定位词库内首个同名词条；支持时调用浏览器原生分享面板，否则回退为复制链接。
   - **本地收藏**：收藏记录保存在当前浏览器的 `localStorage` 中，不依赖云端账户。
 
+## 社区投稿
+
+配置 Supabase 后，右上角出现「社区」入口：访客可浏览已公开的社区词条；注册登录后可投稿，在「我的投稿」查看待审核、已退回（附原因）、已公开状态，并修改、撤回或重新提交；审核员在「待审」中批准或退回，也可下线已公开词条。社区词条与内置词条一起参与搜索与翻阅，卡片标注「社区投稿」，分享链接为 `?entry=<id>`。
+
+审核与权限由数据库行级安全与审核函数强制执行，不依赖界面隐藏。未配置时应用即为原有的内置词典，内置词条、收藏与 `?word=` 分享链接保持不变。部署与审核员设置见 [`supabase/README.md`](supabase/README.md)。
+
 ## 本地运行
 
-前置要求：Node.js 18+ 与 npm。词库随项目内置，无需配置环境变量或外部 API 密钥。
+前置要求：Node.js 18+ 与 npm。词库随项目内置，不配置环境变量即可运行；如需本地调试社区功能，按 [`supabase/README.md`](supabase/README.md) 启动本地 Supabase 并填写 `.env.local`。
 
 ```sh
 git clone https://github.com/SonghaiFan/frankie-dictionary.git
@@ -37,11 +43,13 @@ npm run dev
 
 ## 技术栈与目录结构
 
-基于 **Next.js 15**（App Router）、**React 18**、**Tailwind CSS 3**、**Framer Motion**、**Fuse.js** 与 **html2canvas** 构建。
+基于 **Next.js 15**（App Router）、**React 18**、**Tailwind CSS 3**、**Framer Motion**、**Fuse.js** 与 **html2canvas** 构建；社区功能使用 **Supabase**（Auth 与 Postgres）。
 
 - `app/` — Next.js App Router 根布局、全局样式与主页面入口
-- `components/` — 词条卡片（`BlueCard`）、键盘提示、黑胶播放、背景动效与页脚组件
-- `hooks/` — 基于 Fuse.js 的模糊搜索与 Toast 通知 Hook
+- `components/` — 词条卡片（`BlueCard`）、社区面板（`CommunityPanel`）、键盘提示、黑胶播放、背景动效与页脚组件
+- `hooks/` — 基于 Fuse.js 的模糊搜索、Toast 通知与社区数据（`useCommunity`）Hook
+- `lib/` — Supabase 客户端（未配置时为空，社区功能隐藏）
+- `supabase/` — 社区数据表、行级安全迁移与本地配置
 - `contexts/` — 背景 lo-fi 音频播放状态上下文（`PlaybackContext`）
 - `public/data/` — 内置词库数据（`data.js`）以及字体、音频等静态资源
 - `docs/` — [项目指南](docs/guide.md)与视觉素材维护文档
