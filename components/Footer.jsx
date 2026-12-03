@@ -12,15 +12,15 @@ const Footer = () => {
               上山养大猫
             </a>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
             <span>© 2023 蓝色词典 Blue Dictionary®</span>
             <a
               href="https://github.com/SonghaiFan"
-              aria-label="Made by Songhai Fan"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center text-white"
+              className="inline-flex items-center gap-1.5 text-white underline-offset-2 hover:underline"
             >
+              <span>songhai fan/范松海</span>
               <span
                 aria-hidden="true"
                 style={{
