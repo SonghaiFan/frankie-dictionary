@@ -1,10 +1,26 @@
 <h1 align="center"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/brand/icon-dark.svg"><img src=".github/brand/icon-light.svg" width="56" height="56" alt=""></picture><br>蓝色词典</h1>
 
-<p align="center"><b>查找中文词语，打开释义，再聆听或分享。</b></p>
+<p align="center"><b>给日常的词，另一种解释。</b><br>一页蓝色，收下对日常中文词语的私人重释——搜索、漫游、聆听、收藏或分享。</p>
 
-<p align="center"><a href="https://songhaifan.github.io/frankie-dictionary/zh/">项目介绍</a> · <a href="https://blue-dictionary.vercel.app">打开应用</a> · <a href="https://github.com/SonghaiFan/frankie-dictionary/issues">Issues</a></p>
+<p align="center"><a href="https://blue-dictionary.vercel.app">打开应用</a> · <a href="docs/guide.md">项目指南</a> · <a href="https://github.com/SonghaiFan/frankie-dictionary/issues">Issues</a></p>
 
-<p align="center"><img src="docs/readme/assets/current-mobile.png" width="320" alt="蓝色词典应用界面"></p>
+<p align="center"><img src="docs/readme/assets/card-current.png" width="600" alt="蓝色词典“晚安”真实卡片，包含重释与出处署名"></p>
+
+## 关于词集
+
+**蓝色词典（Blue Dictionary）** 是一场文字游戏，而非规范工具辞典。例如词集中把「晚安」写成「每天聊天的存档点」，把注意力从一个词通常表示什么，移向说出它时的感受。
+
+- **灵感来处**：源于博主 **上山养大猫**，应用页脚亦明确向其致谢（人民邮电出版社在[《非典型词语释义》图书与作者介绍](https://www.ptpress.com.cn/publishing/book/90dd8191-c6e9-4627-85ff-b245aa986e60)中将其与其在小红书、抖音发布的“人类说明指南”系列相联系，可作延伸阅读）。
+- **字段与署名**：每条记录包含五个字段——`中文`、`英文`、`释义`、`英文释义`与`出处`。词集中除上山养大猫外，也包含其他署名以及标为「蓝色词典ai」的条目；每张蓝色卡片始终保留原出处署名，让不同声音保有各自位置（出处与英文转述均按词集原数据呈现，不代表合作关系或额外授权）。
+
+## 体验与实现机制
+
+- **本地模糊检索，非实时生成**：词库随项目内置在 [`public/data/data.js`](public/data/data.js) 中。搜索通过 [`hooks/useFuseSearch.js`](hooks/useFuseSearch.js) 使用 **Fuse.js 7.0** 对 `中文`、`英文`、`出处` 三个字段做近似匹配（`threshold: 0.2`），只检索既有记录，不调用语言模型即兴生成释义。
+- **翻阅、伴读与快捷键**：留空点击搜索或按 `Space` 可邂逅随机词条；点击首页黑胶唱片可播放循环 lo-fi 背景音乐（音乐：Purrple Cat）。打开卡片后支持滑动或按键操作：`←`/`→` 切换词条、`Space` 随机、`H` 收藏、`E` 导出、`S` 分享、`Esc` 关闭（首页可用 `⌘K`/`Ctrl+K` 聚焦搜索）。
+- **导出、分享与本地收藏**：
+  - **导出 PNG**：[`components/BlueCard.jsx`](components/BlueCard.jsx) 使用 **html2canvas** 按 2 倍缩放从卡片 DOM 重建画布并导出 PNG，导出图保留卡片上的出处署名（受浏览器字体与 CSS 支持影响）。
+  - **词名分享链接**：链接携带 `?word=<中文词名>` 参数，打开时在 [`app/page.jsx`](app/page.jsx) 中定位词库内首个同名词条；支持时调用浏览器原生分享面板，否则回退为复制链接。
+  - **本地收藏**：收藏记录保存在当前浏览器的 `localStorage` 中，不依赖云端账户。
 
 ## 本地运行
 
@@ -24,7 +40,7 @@ npm run dev
 基于 **Next.js 15**（App Router）、**React 18**、**Tailwind CSS 3**、**Framer Motion**、**Fuse.js** 与 **html2canvas** 构建。
 
 - `app/` — Next.js App Router 根布局、全局样式与主页面入口
-- `components/` — 词条卡片（`BlueCard`）、键盘提示、背景动效与关于页组件
+- `components/` — 词条卡片（`BlueCard`）、键盘提示、黑胶播放、背景动效与页脚组件
 - `hooks/` — 基于 Fuse.js 的模糊搜索与 Toast 通知 Hook
 - `contexts/` — 背景 lo-fi 音频播放状态上下文（`PlaybackContext`）
 - `public/data/` — 内置词库数据（`data.js`）以及字体、音频等静态资源
