@@ -90,9 +90,9 @@ const Vinyl = () => {
         animate={isPlaying ? "playing" : "paused"}
         whileHover="hover"
         variants={{ ...imageVariants, ...hoverVariants }}
-        src="/frankie-dictionary-symbol.svg"
+        src={`/images/Blue_Photo${randomIndex}.jpg`}
         onClick={togglePlayback}
-        alt="Blue Dictionary portrait"
+        alt="Blue_Photo"
         width={10}
         height={10}
         className="absolute inset-0 w-full h-full object-cover rounded-full cursor-pointer shadow-xl"
