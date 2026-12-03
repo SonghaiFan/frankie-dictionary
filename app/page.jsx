@@ -1,6 +1,7 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { data } from "@/public/data/data";
+import { HiOutlineUserGroup } from "react-icons/hi";
 import BlueCard from "@/components/BlueCard";
 import Footer from "@/components/Footer";
 import useFuseSearch from "@/hooks/useFuseSearch";
@@ -9,8 +10,22 @@ import Title from "@/components/Title";
 import Vinyl from "@/components/Vinyl";
 import ParticleRain from "@/components/ParticleRain";
 import { PlaybackProvider } from "@/contexts/PlaybackContext";
+import CommunityPanel from "@/components/CommunityPanel";
+import useCommunity, { toWord } from "@/hooks/useCommunity";
+
+// Built-in words keep their original fields; a key distinguishes them from
+// community entries that share the same word.
+const builtInWords = data.map((item, index) => ({ ...item, key: `b:${index}` }));
+const builtInTerms = new Set(data.map((item) => item.中文));
+const sameWord = (a, b) => (a?.key && b?.key ? a.key === b.key : a?.中文 === b?.中文);
 
 export default function Home() {
+  const community = useCommunity();
+  const [communityOpen, setCommunityOpen] = useState(false);
+  const words = useMemo(
+    () => [...builtInWords, ...community.published.map(toWord)],
+    [community.published]
+  );
   const [query, setQuery] = useState("");
   const [selectedItem, setSelectedItem] = useState(null);
   const [showExplanation, setShowExplanation] = useState(false);
@@ -20,44 +35,60 @@ export default function Home() {
   const [randomIndex, setRandomIndex] = useState(0);
 
   useEffect(() => {
-    setRandomIndex(Math.floor(Math.random() * data.length));
+    setRandomIndex(Math.floor(Math.random() * words.length));
   }, []);
 
-  const placeholder = data[randomIndex];
-  const results = useFuseSearch(data, query);
+  const placeholder = words[randomIndex];
+  const results = useFuseSearch(words, query);
 
-  // Handle URL parameters for shared words
+  const openWord = (word) => {
+    setSelectedItem(word);
+    setQuery(word.中文);
+    setShowExplanation(true);
+    setIsRandomWord(false);
+    const index = words.findIndex((item) => sameWord(item, word));
+    setCurrentWordIndex(index !== -1 ? index : 0);
+  };
+
+  // Handle shared links: ?word=<built-in word> or ?entry=<community entry id>.
+  // Community entries arrive after the first render, so keep checking until
+  // the shared entry is found or the published list has loaded.
+  const [pendingShare, setPendingShare] = useState(null);
   useEffect(() => {
     const urlParams = new URLSearchParams(window.location.search);
     const sharedWord = urlParams.get("word");
-
-    if (sharedWord) {
-      // Find the word in the data
-      const foundWord = data.find(
-        (item) => item.中文 === decodeURIComponent(sharedWord)
-      );
-
-      if (foundWord) {
-        // Set the word and show the modal
-        setSelectedItem(foundWord);
-        setQuery(foundWord.中文);
-        setShowExplanation(true);
-        setIsRandomWord(false);
-
-        // Update current word index for navigation
-        const index = data.findIndex((word) => word.中文 === foundWord.中文);
-        setCurrentWordIndex(index !== -1 ? index : 0);
-
-        // Clean up the URL without refreshing the page
-        const newUrl = window.location.origin + window.location.pathname;
-        window.history.replaceState({}, document.title, newUrl);
-      }
-    }
+    const sharedEntry = urlParams.get("entry");
+    if (!sharedWord && !sharedEntry) return;
+    setPendingShare({ word: sharedWord, entry: sharedEntry });
   }, []);
+
+  useEffect(() => {
+    if (!pendingShare) return;
+    const found = pendingShare.entry
+      ? words.find((item) => item.id === pendingShare.entry)
+      : words.find((item) => item.中文 === pendingShare.word);
+    const settled =
+      found || !pendingShare.entry || !community.enabled || community.publishedLoaded;
+    if (found) openWord(found);
+    if (settled) {
+      setPendingShare(null);
+      // Clean up the URL without refreshing the page (after the router has
+      // finished hydrating, so it does not restore the query).
+      window.history.replaceState(
+        window.history.state,
+        document.title,
+        window.location.origin + window.location.pathname
+      );
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pendingShare, words, community.publishedLoaded]);
 
   // Global keyboard shortcuts
   useEffect(() => {
     const handleKeyDown = (e) => {
+      // The community panel handles its own keys (typing, Escape).
+      if (communityOpen) return;
+
       // ESC key closes modal if open
       if (e.key === "Escape" && showExplanation) {
         e.preventDefault();
@@ -93,7 +124,7 @@ export default function Home() {
 
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [showExplanation, currentWordIndex]);
+  }, [showExplanation, currentWordIndex, communityOpen, words]);
 
   const handleSelect = (item) => {
     setShowExplanation(true);
@@ -101,7 +132,7 @@ export default function Home() {
     setQuery(item.中文);
     setIsRandomWord(false);
     // Update current word index for navigation
-    const index = data.findIndex((word) => word.中文 === item.中文);
+    const index = words.findIndex((word) => sameWord(word, item));
     setCurrentWordIndex(index !== -1 ? index : 0);
   };
 
@@ -114,7 +145,7 @@ export default function Home() {
       setShowExplanation(true);
       setSelectedItem(placeholder);
       setIsRandomWord(true);
-      const index = data.findIndex((word) => word.中文 === placeholder.中文);
+      const index = words.findIndex((word) => sameWord(word, placeholder));
       setCurrentWordIndex(index !== -1 ? index : randomIndex);
       return;
     }
@@ -123,7 +154,7 @@ export default function Home() {
       setShowExplanation(true);
       setSelectedItem(results[0]);
       setIsRandomWord(false);
-      const index = data.findIndex((word) => word.中文 === results[0].中文);
+      const index = words.findIndex((word) => sameWord(word, results[0]));
       setCurrentWordIndex(index !== -1 ? index : 0);
     }
   };
@@ -133,7 +164,7 @@ export default function Home() {
     setSelectedItem(null);
 
     if (isRandomWord) {
-      setRandomIndex(Math.floor(Math.random() * data.length));
+      setRandomIndex(Math.floor(Math.random() * words.length));
       setIsRandomWord(false);
     }
   };
@@ -141,7 +172,7 @@ export default function Home() {
   const handleClearSearch = () => {
     setQuery("");
     setSelectedItem(null);
-    const newRandomIndex = Math.floor(Math.random() * data.length);
+    const newRandomIndex = Math.floor(Math.random() * words.length);
     setRandomIndex(newRandomIndex);
     setIsRandomWord(false);
   };
@@ -149,7 +180,7 @@ export default function Home() {
   const handleRandom = () => {
     setSelectedItem(null);
     setQuery("");
-    const newRandomIndex = Math.floor(Math.random() * data.length);
+    const newRandomIndex = Math.floor(Math.random() * words.length);
     setRandomIndex(newRandomIndex);
     setCurrentWordIndex(newRandomIndex);
     setIsRandomWord(false);
@@ -157,18 +188,18 @@ export default function Home() {
 
   const handlePreviousWord = () => {
     const newIndex =
-      currentWordIndex > 0 ? currentWordIndex - 1 : data.length - 1;
+      currentWordIndex > 0 ? currentWordIndex - 1 : words.length - 1;
     setCurrentWordIndex(newIndex);
-    const newWord = data[newIndex];
+    const newWord = words[newIndex];
     setSelectedItem(newWord);
     setQuery(newWord.中文);
   };
 
   const handleNextWord = () => {
     const newIndex =
-      currentWordIndex < data.length - 1 ? currentWordIndex + 1 : 0;
+      currentWordIndex < words.length - 1 ? currentWordIndex + 1 : 0;
     setCurrentWordIndex(newIndex);
-    const newWord = data[newIndex];
+    const newWord = words[newIndex];
     setSelectedItem(newWord);
     setQuery(newWord.中文);
   };
@@ -176,7 +207,7 @@ export default function Home() {
   const handleShuffle = (newWord) => {
     setSelectedItem(newWord);
     setQuery(newWord.中文);
-    const index = data.findIndex((word) => word.中文 === newWord.中文);
+    const index = words.findIndex((word) => sameWord(word, newWord));
     setCurrentWordIndex(index !== -1 ? index : 0);
     setIsRandomWord(false);
   };
@@ -202,7 +233,7 @@ export default function Home() {
               results={results}
               onRandom={handleRandom}
               onConfirm={handleOpenModal}
-              isModalOpen={showExplanation}
+              isModalOpen={showExplanation || communityOpen}
             />
           </div>
         </div>
@@ -211,11 +242,40 @@ export default function Home() {
             show={showExplanation}
             onClose={handleCloseModal}
             data={filteredData}
+            words={words}
             onShuffle={handleShuffle}
             onClearSearch={handleClearSearch}
           />
         </div>
         <Footer />
+        {community.enabled && (
+          <>
+            <button
+              type="button"
+              onClick={() => setCommunityOpen(true)}
+              className="fixed top-4 right-4 z-40 flex items-center gap-2 rounded-full bg-kleinBlue px-3 py-2 text-sm text-white shadow"
+              aria-label="打开社区：投稿、我的投稿与审核"
+            >
+              <HiOutlineUserGroup size={18} aria-hidden="true" />
+              <span>社区</span>
+              {community.isAdmin && community.queue.length > 0 && (
+                <span className="rounded-full bg-white px-1.5 text-xs text-kleinBlue">
+                  {community.queue.length}
+                </span>
+              )}
+            </button>
+            <CommunityPanel
+              open={communityOpen}
+              onClose={() => setCommunityOpen(false)}
+              community={community}
+              builtInTerms={builtInTerms}
+              onOpenWord={(word) => {
+                setCommunityOpen(false);
+                openWord(word);
+              }}
+            />
+          </>
+        )}
         {/* Particle Rain Background */}
         <ParticleRain />
       </div>

@@ -10,7 +10,7 @@ import {
 import { motion } from "framer-motion";
 import { cardVariants, cardTransition } from "@/utils/motion";
 import html2canvas from "html2canvas";
-import { data } from "@/public/data/data";
+import { data as builtInData } from "@/public/data/data";
 import { ModalKeyboardHints } from "./KeyboardHints";
 import { useToast } from "@/hooks/useToast";
 import ToastContainer from "./ToastContainer";
@@ -19,6 +19,7 @@ const BlueCard = ({
   show,
   onClose,
   data: currentData,
+  words,
   onShuffle,
   onClearSearch,
 }) => {
@@ -55,9 +56,14 @@ const BlueCard = ({
     }
   };
 
+  // Built-in favourites stay keyed by the word (existing saved data); community
+  // entries are keyed by id so they never collide with a built-in word.
+  const isSameLike = (a, b) =>
+    a.community || b.community ? a.community && b.community && a.id === b.id : a.中文 === b.中文;
+
   const isWordLiked = (word) => {
     const likedWords = getLikedWords();
-    return likedWords.some((likedWord) => likedWord.中文 === word.中文);
+    return likedWords.some((likedWord) => isSameLike(likedWord, word));
   };
 
   // Check if current word is liked when data changes
@@ -234,8 +240,15 @@ const BlueCard = ({
     return () => document.removeEventListener("keydown", handleKeyDown);
   }, [show, currentData, onClose, onClearSearch]);
 
+  // Navigate the merged list (built-in + community) when the page provides it.
+  const data = words?.length ? words : builtInData;
+
   const getCurrentIndex = () => {
     if (!currentData) return 0;
+    if (currentData.key) {
+      const byKey = data.findIndex((item) => item.key === currentData.key);
+      if (byKey !== -1) return byKey;
+    }
     return data.findIndex((item) => item.中文 === currentData.中文);
   };
 
@@ -274,7 +287,7 @@ const BlueCard = ({
     if (isCurrentlyLiked) {
       // Remove from liked words
       const updatedLikedWords = likedWords.filter(
-        (word) => word.中文 !== currentData.中文
+        (word) => !isSameLike(word, currentData)
       );
       saveLikedWords(updatedLikedWords);
       setLiked(false);
@@ -293,9 +306,9 @@ const BlueCard = ({
     setIsSharing(true);
 
     try {
-      const shareUrl = `${window.location.origin}?word=${encodeURIComponent(
-        currentData.中文
-      )}`;
+      const shareUrl = currentData.community
+        ? `${window.location.origin}?entry=${encodeURIComponent(currentData.id)}`
+        : `${window.location.origin}?word=${encodeURIComponent(currentData.中文)}`;
 
       // Check if Web Share API is supported
       if (navigator.share) {
@@ -788,7 +801,12 @@ const BlueCard = ({
                   className="text-right absolute"
                   style={{ bottom: 12, right: 16 }}
                 >
-                  <div className="text-sm font-light">- {currentData.出处}</div>
+                  <div className="text-sm font-light">
+                    - {currentData.出处}
+                    {currentData.community && (
+                      <span className="ml-2 opacity-60">· 社区投稿</span>
+                    )}
+                  </div>
                 </div>
               </div>
             </div>
