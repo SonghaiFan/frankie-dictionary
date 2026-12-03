@@ -1,4 +1,4 @@
-# Frankie Blue Dictionary branding
+# Frankie Dictionary (蓝色词典) branding
 
 Selected artwork installed 2026-11-27. Source: `visual-review/2026-11-25/icon-redesign/selected/dictionary/symbol.svg` (SHA256 `d29605ff7b099083f8ef448946ab75bf3ae56c77a1fec02fc5c79ab06b6837c1`).
 

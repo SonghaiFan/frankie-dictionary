@@ -6,7 +6,7 @@ The README is the front door to a Frankie project. It should feel like the banne
 
 Describe what someone can actually do. Use concrete verbs and ordinary words. Prefer “Find a chord and see its voicings” to praise such as “a beautiful, powerful, premium experience.” Keep the product's own name, terminology, facts and limitations. Do not invent capabilities, availability, licenses or live links.
 
-The family is consistent without making every product sound identical. Brain web and iOS share one product identity; their platform labels distinguish them. Established names such as Aurora, Blue Dictionary and Frank's Life List keep their identity.
+The family is consistent without making every product sound identical. Brain web and iOS share one product identity; their platform labels distinguish them. Established names such as Aurora, Frankie Dictionary (蓝色词典) and Frank's Life List keep their identity.
 
 ## Page rhythm
 

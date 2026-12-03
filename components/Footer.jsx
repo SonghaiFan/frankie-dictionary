@@ -37,7 +37,7 @@ const Footer = () => {
             </div>
           </div>
           <div>
-            <span>© 2023 蓝色词典 Blue Dictionary®</span>
+            <span>© 2023 蓝色词典 Frankie Dictionary®</span>
           </div>
         </div>
       </footer>

@@ -1,4 +1,4 @@
-# Blue Dictionary community backend
+# Frankie Dictionary community backend
 
 This folder holds the Supabase schema, row-level security and local configuration for community submissions. The built-in words in `public/data/data.js` are not stored here and are unaffected: without Supabase settings the app runs as the built-in dictionary and hides every community feature.
 

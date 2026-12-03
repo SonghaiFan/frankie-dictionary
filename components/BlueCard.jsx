@@ -368,7 +368,7 @@ const BlueCard = ({
         pointer-events: none;
         z-index: 1000;
       `;
-      watermark.textContent = "蓝色词典 Blue Dictionary";
+      watermark.textContent = "蓝色词典 Frankie Dictionary";
       cardRef.current.appendChild(watermark);
 
       // Capture the component directly

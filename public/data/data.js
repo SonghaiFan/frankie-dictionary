@@ -1,7 +1,7 @@
 export const data = [
   {
     中文: "蓝色词典",
-    英文: "Blue Dictionary",
+    英文: "Frankie Dictionary",
     释义: "文字游戏",
     英文释义: "A game of words",
     出处: "范松海",

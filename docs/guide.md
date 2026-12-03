@@ -1,4 +1,4 @@
-# Blue Dictionary / Project guide
+# Frankie Dictionary · 蓝色词典 / Project guide
 
 [← README](../README.md)
 
