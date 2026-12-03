@@ -33,7 +33,7 @@ const About = () => {
 
             <h2 className="text-xl md:text-3xl mb-2 text-left">
               关于蓝色词典
-              <span className="mb-4 text-kleinBlue"> Blue Dictionary® </span>
+              <span className="mb-4 text-kleinBlue"> Frankie Dictionary® </span>
             </h2>
 
             <div className="mb-[2.25rem]" />

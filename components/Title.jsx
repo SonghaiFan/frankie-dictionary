@@ -8,7 +8,7 @@ const Title = () => {
         蓝色词典
       </h1>
       <h2 className="text-2xl md:text-4xl mb-4 text-kleinBlue font-sans">
-        Blue Dictionary ®
+        Frankie Dictionary ®
       </h2>
     </div>
   );
