@@ -31,6 +31,10 @@ Confirmation and password-reset emails are captured by Mailpit at `http://127.0.
 
 ## Hosted setup
 
+Production uses the free Supabase project `frankie-dictionary` (ref `woounidenwfvojcokiar`, Tokyo) in SonghaiFan's Org, separate from Frankie Cards. Its Site URL is `https://blue-dictionary.vercel.app`, email confirmation is on, and Vercel Production and Preview hold the two `NEXT_PUBLIC_SUPABASE_*` variables. Emails use Supabase's default sender: custom templates and subjects require custom SMTP on the free plan, and the default sender is rate-limited.
+
+To set up another project:
+
 1. Create or choose a Supabase project, then `supabase link --project-ref <ref>` and `supabase db push`.
 2. Push Auth settings with `supabase config push`, or set them in the dashboard: Site URL `https://blue-dictionary.vercel.app`, redirect URLs as in `config.toml`, email confirmations on. Configure custom SMTP before real use.
 3. In Vercel, set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` and redeploy. Never put a secret or service-role key in a `NEXT_PUBLIC_` variable.
