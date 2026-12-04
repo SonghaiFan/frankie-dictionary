@@ -16,17 +16,7 @@ const Footer = () => {
               className="inline-flex items-center gap-1.5 text-white underline-offset-2 hover:underline"
             >
               <span>Made by Songhai Fan</span>
-              <span
-                aria-hidden="true"
-                style={{
-                  display: "block",
-                  width: 52,
-                  height: 18,
-                  backgroundColor: "currentColor",
-                  mask: "url(/frankie-signature.svg) center / contain no-repeat",
-                  WebkitMask: "url(/frankie-signature.svg) center / contain no-repeat",
-                }}
-              />
+            
             </a>
             <span aria-hidden="true" className="hidden sm:inline text-white/40">·</span>
             <div>
@@ -37,7 +27,17 @@ const Footer = () => {
             </div>
           </div>
           <div>
-            <span>© 2023 蓝色词典 Frankie Dictionary®</span>
+             <span
+                aria-hidden="true"
+                style={{
+                  display: "block",
+                  width: 52,
+                  height: 18,
+                  backgroundColor: "currentColor",
+                  mask: "url(/frankie-signature.svg) center / contain no-repeat",
+                  WebkitMask: "url(/frankie-signature.svg) center / contain no-repeat",
+                }}
+              />
           </div>
         </div>
       </footer>
