@@ -11,7 +11,7 @@
 <p align="center">Everyday words, given another meaning: search, wander, listen, keep or share.</p>
 
 <p align="center">
-  <a href="https://blue-dictionary.vercel.app">打开应用 / Open app</a> ·
+  <a href="https://dictionary.songhai.site">打开应用 / Open app</a> ·
   <a href="docs/guide.md">项目指南 / Guide</a>
 </p>
 
@@ -19,7 +19,7 @@
 
 ## 快速开始 / Quick start
 
-打开 [blue-dictionary.vercel.app](https://blue-dictionary.vercel.app)，输入一个中文或英文词语查看它的蓝色卡片；留空直接按 `Enter` 会遇见一个随机词条。无需注册即可浏览、收藏、导出与分享。启用社区功能后，登录即可投稿词条（见下文「社区投稿」）。
+打开 [dictionary.songhai.site](https://dictionary.songhai.site)，输入一个中文或英文词语查看它的蓝色卡片；留空直接按 `Enter` 会遇见一个随机词条。无需注册即可浏览、收藏、导出与分享。启用社区功能后，登录即可投稿词条（见下文「社区投稿」）。
 
 ## 可以做什么 / What it does
 
