@@ -9,6 +9,7 @@
     "lint": "next lint"
   },
   "dependencies": {
+    "@frankie/auth": "file:vendor/frankie-auth-0.1.0.tgz",
     "@supabase/supabase-js": "^2.58.0",
     "autoprefixer": "10.4.16",
     "eslint": "8.55.0",

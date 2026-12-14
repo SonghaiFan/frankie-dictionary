@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { IoClose } from "react-icons/io5";
 import { toWord } from "@/hooks/useCommunity";
 
@@ -21,7 +21,7 @@ const quietButton =
 function useAction() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState(null);
-  const perform = async (fn, success) => {
+  const perform = useCallback(async (fn, success) => {
     setBusy(true);
     setMessage(null);
     try {
@@ -34,7 +34,7 @@ function useAction() {
     } finally {
       setBusy(false);
     }
-  };
+  }, []);
   return { busy, message, setMessage, perform };
 }
 
@@ -70,31 +70,73 @@ function EntrySummary({ entry }) {
 
 // ---------------------------------------------------------------------------
 
-function AccountTab({ community }) {
+function DeleteAccountSection({ busy, onDelete }) {
+  const [confirmation, setConfirmation] = useState("");
+
+  return (
+    <form
+      className="space-y-2 border-t border-gray-200 pt-4"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (!busy && confirmation === "DELETE") onDelete();
+      }}
+    >
+      <h3 className="font-medium">注销账号</h3>
+      <p className="text-sm text-gray-600">
+        注销后，你在所有 Frankie 应用中的账号数据都会被永久删除。此操作无法撤销。
+      </p>
+      <label className="block text-sm text-gray-700" htmlFor="delete-confirmation">输入 DELETE 确认注销</label>
+      <div className="flex gap-2">
+        <input id="delete-confirmation" className={inputClass} autoComplete="off" spellCheck={false} required
+          value={confirmation} onChange={(e) => setConfirmation(e.target.value)} />
+        <button className={`${quietButton} shrink-0 text-red-600 hover:!border-red-500 hover:!text-red-600`}
+          disabled={busy || confirmation !== "DELETE"}>注销账号</button>
+      </div>
+    </form>
+  );
+}
+
+function AccountTab({ community, recoveryAction, onCancelRecovery }) {
   const { busy, message, perform } = useAction();
   const [mode, setMode] = useState("signIn");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [displayName, setDisplayName] = useState("");
+  const minPasswordLength = community.isFrankieOneMode ? 8 : 6;
+  const accountNote = community.isFrankieOneMode ? (
+    <p className="text-xs text-gray-500">Frankie One 统一账号</p>
+  ) : null;
 
   useEffect(() => {
     setDisplayName(community.profile?.display_name ?? "");
   }, [community.profile?.display_name]);
 
+  useEffect(() => {
+    setPassword("");
+  }, [community.user?.id, community.recovering]);
+
   if (community.recovering) {
     return (
       <form
         className="space-y-3"
-        onSubmit={(e) => {
+        onSubmit={async (e) => {
           e.preventDefault();
-          perform(() => community.updatePassword(password), "密码已更新。");
+          if (busy || recoveryAction.busy) return;
+          recoveryAction.setMessage(null);
+          const ok = await perform(() => community.updatePassword(password), "密码已更新。");
+          if (ok) setPassword("");
         }}
       >
         <h3 className="font-medium">设置新密码</h3>
-        <input className={inputClass} type="password" autoComplete="new-password" minLength={6} required
-          placeholder="新密码（至少 6 位）" value={password} onChange={(e) => setPassword(e.target.value)} />
-        <button className={primaryButton} disabled={busy}>保存新密码</button>
-        <Notice message={message} />
+        {accountNote}
+        <input className={inputClass} type="password" autoComplete="new-password" minLength={minPasswordLength} required
+          placeholder={`新密码（至少 ${minPasswordLength} 位）`} value={password} onChange={(e) => setPassword(e.target.value)} />
+        <div className="flex gap-2">
+          <button className={primaryButton} disabled={busy || recoveryAction.busy}>保存新密码</button>
+          <button type="button" className={quietButton} disabled={busy || recoveryAction.busy}
+            onClick={onCancelRecovery}>取消</button>
+        </div>
+        <Notice message={recoveryAction.message || message} />
       </form>
     );
   }
@@ -106,6 +148,7 @@ function AccountTab({ community }) {
           已登录：<span className="text-gray-900">{community.user.email}</span>
           {community.isAdmin && <span className="ml-2 rounded bg-kleinBlue px-2 py-0.5 text-xs text-white">审核员</span>}
         </p>
+        {accountNote}
         <form
           className="space-y-2"
           onSubmit={(e) => {
@@ -117,10 +160,14 @@ function AccountTab({ community }) {
           <div className="flex gap-2">
             <input id="display-name" className={inputClass} maxLength={40} required
               value={displayName} onChange={(e) => setDisplayName(e.target.value)} />
-            <button className={primaryButton} disabled={busy}>保存</button>
+            <button className={primaryButton} disabled={busy || !displayName.trim()}>保存</button>
           </div>
         </form>
-        <button className={quietButton} onClick={() => community.signOut()}>退出登录</button>
+        <button className={quietButton} disabled={busy} onClick={() => perform(community.signOut)}>退出登录</button>
+        {community.deleteAccount && (
+          <DeleteAccountSection key={community.user.id} busy={busy}
+            onDelete={() => perform(community.deleteAccount, "账号已注销。")} />
+        )}
         <Notice message={message} />
       </div>
     );
@@ -147,6 +194,7 @@ function AccountTab({ community }) {
           </button>
         ))}
       </div>
+      {accountNote}
       {mode === "signUp" && (
         <input className={inputClass} maxLength={40} required placeholder="昵称"
           value={displayName} onChange={(e) => setDisplayName(e.target.value)} />
@@ -154,7 +202,9 @@ function AccountTab({ community }) {
       <input className={inputClass} type="email" autoComplete="email" required placeholder="邮箱"
         value={email} onChange={(e) => setEmail(e.target.value)} />
       {mode !== "reset" && (
-        <input className={inputClass} type="password" minLength={6} required placeholder="密码（至少 6 位）"
+        <input className={inputClass} type="password" required
+          minLength={mode === "signUp" ? minPasswordLength : undefined}
+          placeholder={mode === "signUp" ? `密码（至少 ${minPasswordLength} 位）` : "密码"}
           autoComplete={mode === "signUp" ? "new-password" : "current-password"}
           value={password} onChange={(e) => setPassword(e.target.value)} />
       )}
@@ -378,20 +428,42 @@ function CommunityTab({ community, onOpenWord }) {
 // ---------------------------------------------------------------------------
 
 export default function CommunityPanel({ open, onClose, community, builtInTerms, onOpenWord }) {
-  const [tab, setTab] = useState("community");
+  const [selectedTab, setTab] = useState("community");
+  const tab = community.recovering
+    ? "account"
+    : selectedTab === "review" && !community.isAdmin
+      ? "community"
+      : selectedTab;
+  const recoveryAction = useAction();
+  const { busy: cancellingRecovery, perform: performRecovery } = recoveryAction;
+  const { recovering, cancelPasswordRecovery, authWorking } = community;
+
+  const closePanel = useCallback(async () => {
+    if (recovering) {
+      if (cancellingRecovery || authWorking) return;
+      if (!await performRecovery(cancelPasswordRecovery)) return;
+    }
+    onClose();
+  }, [recovering, cancellingRecovery, authWorking, performRecovery, cancelPasswordRecovery, onClose]);
 
   useEffect(() => {
-    if (community.recovering) setTab("account");
-  }, [community.recovering]);
+    if (recovering) setTab("account");
+  }, [recovering]);
 
   useEffect(() => {
     if (!open) return;
     community.refresh();
-    const onKey = (e) => e.key === "Escape" && onClose();
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e) => {
+      if (e.key === "Escape") closePanel();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open, closePanel]);
 
   if (!open) return null;
 
@@ -405,7 +477,7 @@ export default function CommunityPanel({ open, onClose, community, builtInTerms,
   const goToAccount = () => setTab("account");
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 sm:items-center" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 sm:items-center" onClick={closePanel}>
       <div
         role="dialog"
         aria-modal="true"
@@ -417,11 +489,11 @@ export default function CommunityPanel({ open, onClose, community, builtInTerms,
           <h2 className="text-lg">
             社区 <span className="text-kleinBlue">Community</span>
           </h2>
-          <button aria-label="关闭" className="p-2 text-2xl" onClick={onClose}><IoClose /></button>
+          <button aria-label="关闭" className="p-2 text-2xl" onClick={closePanel}><IoClose /></button>
         </div>
         <nav className="flex gap-4 overflow-x-auto border-b border-gray-200 px-4 text-sm sm:px-5">
           {tabs.map(([value, label]) => (
-            <button key={value} onClick={() => setTab(value)}
+            <button key={value} disabled={recovering && value !== "account"} onClick={() => setTab(value)}
               className={`shrink-0 border-b-2 py-2 ${tab === value ? "border-kleinBlue text-kleinBlue" : "border-transparent text-gray-500"}`}>
               {label}
             </button>
@@ -432,7 +504,7 @@ export default function CommunityPanel({ open, onClose, community, builtInTerms,
           {tab === "submit" && <SubmitTab community={community} builtInTerms={builtInTerms} goToAccount={goToAccount} />}
           {tab === "mine" && <MineTab community={community} builtInTerms={builtInTerms} onOpenWord={onOpenWord} goToAccount={goToAccount} />}
           {tab === "review" && community.isAdmin && <ReviewTab community={community} />}
-          {tab === "account" && <AccountTab community={community} />}
+          {tab === "account" && <AccountTab community={community} recoveryAction={recoveryAction} onCancelRecovery={closePanel} />}
         </div>
       </div>
     </div>

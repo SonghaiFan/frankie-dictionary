@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useCallback } from "react";
 import { data } from "@/public/data/data";
 import { HiOutlineUserGroup } from "react-icons/hi";
 import BlueCard from "@/components/BlueCard";
@@ -22,6 +22,13 @@ const sameWord = (a, b) => (a?.key && b?.key ? a.key === b.key : a?.中文 === b
 export default function Home() {
   const community = useCommunity();
   const [communityOpen, setCommunityOpen] = useState(false);
+  const communityVisible = communityOpen || community.recovering;
+  const closeCommunity = useCallback(() => setCommunityOpen(false), []);
+
+  useEffect(() => {
+    if (community.recovering) setCommunityOpen(true);
+  }, [community.recovering]);
+
   const words = useMemo(
     () => [...builtInWords, ...community.published.map(toWord)],
     [community.published]
@@ -87,7 +94,7 @@ export default function Home() {
   useEffect(() => {
     const handleKeyDown = (e) => {
       // The community panel handles its own keys (typing, Escape).
-      if (communityOpen) return;
+      if (communityVisible) return;
 
       // ESC key closes modal if open
       if (e.key === "Escape" && showExplanation) {
@@ -124,7 +131,7 @@ export default function Home() {
 
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [showExplanation, currentWordIndex, communityOpen, words]);
+  }, [showExplanation, currentWordIndex, communityVisible, words]);
 
   const handleSelect = (item) => {
     setShowExplanation(true);
@@ -233,7 +240,7 @@ export default function Home() {
               results={results}
               onRandom={handleRandom}
               onConfirm={handleOpenModal}
-              isModalOpen={showExplanation || communityOpen}
+              isModalOpen={showExplanation || communityVisible}
             />
           </div>
         </div>
@@ -265,8 +272,8 @@ export default function Home() {
               )}
             </button>
             <CommunityPanel
-              open={communityOpen}
-              onClose={() => setCommunityOpen(false)}
+              open={communityVisible}
+              onClose={closeCommunity}
               community={community}
               builtInTerms={builtInTerms}
               onOpenWord={(word) => {
