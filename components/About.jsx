@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { MdQuestionMark } from "react-icons/md";
 import { IoClose } from "react-icons/io5";
+import FrankieSignature from "./FrankieSignature";
 
 const About = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -31,9 +32,13 @@ const About = () => {
               <IoClose />
             </button>
 
-            <h2 className="text-xl md:text-3xl mb-2 text-left">
-              关于蓝色词典
-              <span className="mb-4 text-kleinBlue"> Frankie Dictionary® </span>
+            <h2 className="text-xl md:text-3xl mb-2 text-left flex flex-wrap items-baseline gap-x-2">
+              <span>关于蓝色词典</span>
+              <span className="inline-flex items-baseline gap-1 text-kleinBlue" aria-label="Frankie Dictionary">
+                <span className="sr-only">Frankie </span>
+                <FrankieSignature className="inline-block h-[1.35em] w-auto shrink-0 translate-y-[0.15em]" />
+                <span>Dictionary</span>
+              </span>
             </h2>
 
             <div className="mb-[2.25rem]" />

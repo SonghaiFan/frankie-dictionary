@@ -1,7 +1,7 @@
 "use client";
 import { useState, useEffect, useMemo, useCallback } from "react";
 import { data } from "@/public/data/data";
-import { HiOutlineUserGroup } from "react-icons/hi";
+import { HiOutlineCog, HiOutlineSparkles, HiOutlineUserGroup } from "react-icons/hi";
 import BlueCard from "@/components/BlueCard";
 import Footer from "@/components/Footer";
 import useFuseSearch from "@/hooks/useFuseSearch";
@@ -12,6 +12,7 @@ import ParticleRain from "@/components/ParticleRain";
 import { PlaybackProvider } from "@/contexts/PlaybackContext";
 import CommunityPanel from "@/components/CommunityPanel";
 import useCommunity, { toWord } from "@/hooks/useCommunity";
+import useLikedWords from "@/hooks/useLikedWords";
 
 // Built-in words keep their original fields; a key distinguishes them from
 // community entries that share the same word.
@@ -21,12 +22,28 @@ const sameWord = (a, b) => (a?.key && b?.key ? a.key === b.key : a?.中文 === b
 
 export default function Home() {
   const community = useCommunity();
+  const likes = useLikedWords({
+    userId: community.recovering ? null : community.user?.id ?? null,
+    enabled: community.enabled,
+  });
   const [communityOpen, setCommunityOpen] = useState(false);
+  const [communityTab, setCommunityTab] = useState("community");
+  const [settingsSection, setSettingsSection] = useState("liked");
   const communityVisible = communityOpen || community.recovering;
   const closeCommunity = useCallback(() => setCommunityOpen(false), []);
 
+  const openCommunityPanel = useCallback((tab = "community", section = "liked") => {
+    setCommunityTab(tab);
+    setSettingsSection(section);
+    setCommunityOpen(true);
+  }, []);
+
   useEffect(() => {
-    if (community.recovering) setCommunityOpen(true);
+    if (community.recovering) {
+      setCommunityTab("settings");
+      setSettingsSection("account");
+      setCommunityOpen(true);
+    }
   }, [community.recovering]);
 
   const words = useMemo(
@@ -252,16 +269,27 @@ export default function Home() {
             words={words}
             onShuffle={handleShuffle}
             onClearSearch={handleClearSearch}
+            isWordLiked={likes.isWordLiked}
+            onToggleLike={likes.toggleLike}
           />
         </div>
         <Footer />
-        {community.enabled && (
-          <>
+        <div className="fixed top-4 right-4 z-40 flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => openCommunityPanel("create")}
+            className="flex items-center gap-1.5 rounded-full border border-kleinBlue/25 bg-white/90 px-3 py-2 text-sm text-kleinBlue shadow-sm backdrop-blur hover:border-kleinBlue hover:bg-white transition-colors"
+            aria-label="打开 AI 制作词条"
+          >
+            <HiOutlineSparkles size={16} aria-hidden="true" />
+            <span>AI 制作</span>
+          </button>
+          {community.enabled && (
             <button
               type="button"
-              onClick={() => setCommunityOpen(true)}
-              className="fixed top-4 right-4 z-40 flex items-center gap-2 rounded-full bg-kleinBlue px-3 py-2 text-sm text-white shadow"
-              aria-label="打开社区：投稿、我的投稿与审核"
+              onClick={() => openCommunityPanel("community")}
+              className="flex items-center gap-2 rounded-full bg-kleinBlue px-3 py-2 text-sm text-white shadow hover:bg-blue-900 transition-colors"
+              aria-label="打开社区：词条、创作与审核"
             >
               <HiOutlineUserGroup size={18} aria-hidden="true" />
               <span>社区</span>
@@ -271,18 +299,30 @@ export default function Home() {
                 </span>
               )}
             </button>
-            <CommunityPanel
-              open={communityVisible}
-              onClose={closeCommunity}
-              community={community}
-              builtInTerms={builtInTerms}
-              onOpenWord={(word) => {
-                setCommunityOpen(false);
-                openWord(word);
-              }}
-            />
-          </>
-        )}
+          )}
+          <button
+            type="button"
+            onClick={() => openCommunityPanel("settings", "liked")}
+            className="flex items-center justify-center rounded-full border border-gray-200 bg-white/90 p-2 text-gray-700 shadow-sm backdrop-blur hover:border-kleinBlue hover:text-kleinBlue transition-colors"
+            aria-label="打开社区设置：点赞与制作的词条"
+            title="设置（点赞的词条、制作的词条与账号）"
+          >
+            <HiOutlineCog size={18} aria-hidden="true" />
+          </button>
+        </div>
+        <CommunityPanel
+          open={communityVisible}
+          initialTab={communityTab}
+          initialSettingsSection={settingsSection}
+          onClose={closeCommunity}
+          community={community}
+          likes={likes}
+          builtInTerms={builtInTerms}
+          onOpenWord={(word) => {
+            setCommunityOpen(false);
+            openWord(word);
+          }}
+        />
         {/* Particle Rain Background */}
         <ParticleRain />
       </div>

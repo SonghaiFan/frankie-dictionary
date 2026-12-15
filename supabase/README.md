@@ -7,8 +7,14 @@ This folder holds the Supabase schema, row-level security and local configuratio
 | Who | Can |
 |---|---|
 | Visitor (anon) | Read published community entries and public display names. |
-| Signed-in user | Submit entries as themselves (always `pending_review`); read, edit, resubmit, withdraw or delete their own entries; change their own display name. |
-| Administrator | Everything above, plus read the review queue and call `review_entry` to approve, return with a reason, or take down a published entry. |
+| Signed-in user | Save private drafts (`draft`) or submit entries (`pending_review`) as themselves; read, edit, publish, withdraw or delete their own entries; sync liked terms in `user_likes`; change their own display name. |
+| Administrator | Everything above, plus read the review queue (also accessible at `/manage`) and call `review_entry` to approve, return with an optional note, or take down a published entry. |
+
+### Schema upgrades
+
+- `migrations/20261215000000_add_draft_enum_value.sql` and `migrations/20261215000001_add_drafts_likes_and_source.sql` add `draft` status, `source` (`manual` / `ai`), optional rejection reason in `review_entry`, and the `user_likes` table for the standalone `public` schema.
+- `frankie_one_dictionary_upgrade.sql` contains the matching two-step upgrade for the Frankie One `dictionary` schema.
+- Until the upgrade is applied, the app degrades gracefully (private drafts and likes stay in `localStorage`, publishing still submits directly to `pending_review`, and blank rejection notes fall back to a default note).
 
 - Users cannot publish their own entries, write review fields, change owners, or make themselves administrators. Table privileges are revoked first and re-granted per column, so Supabase's default "grant all to anon/authenticated" does not open those columns.
 - Editing a published entry sends it back to review and hides it until approved again.

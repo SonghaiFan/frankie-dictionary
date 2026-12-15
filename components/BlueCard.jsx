@@ -14,6 +14,7 @@ import { data as builtInData } from "@/public/data/data";
 import { ModalKeyboardHints } from "./KeyboardHints";
 import { useToast } from "@/hooks/useToast";
 import ToastContainer from "./ToastContainer";
+import { isSameLike, readLocalLikedWords, writeLocalLikedWords } from "@/lib/likedWords";
 
 const BlueCard = ({
   show,
@@ -22,6 +23,8 @@ const BlueCard = ({
   words,
   onShuffle,
   onClearSearch,
+  isWordLiked: externalIsWordLiked,
+  onToggleLike,
 }) => {
   const [liked, setLiked] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
@@ -38,31 +41,9 @@ const BlueCard = ({
   // Minimum swipe distance (in px)
   const minSwipeDistance = 50;
 
-  // LocalStorage functions
-  const getLikedWords = () => {
-    if (typeof window !== "undefined") {
-      const stored = localStorage.getItem("blueDictionary_likedWords");
-      return stored ? JSON.parse(stored) : [];
-    }
-    return [];
-  };
-
-  const saveLikedWords = (likedWords) => {
-    if (typeof window !== "undefined") {
-      localStorage.setItem(
-        "blueDictionary_likedWords",
-        JSON.stringify(likedWords)
-      );
-    }
-  };
-
-  // Built-in favourites stay keyed by the word (existing saved data); community
-  // entries are keyed by id so they never collide with a built-in word.
-  const isSameLike = (a, b) =>
-    a.community || b.community ? a.community && b.community && a.id === b.id : a.中文 === b.中文;
-
   const isWordLiked = (word) => {
-    const likedWords = getLikedWords();
+    if (externalIsWordLiked) return externalIsWordLiked(word);
+    const likedWords = readLocalLikedWords();
     return likedWords.some((likedWord) => isSameLike(likedWord, word));
   };
 
@@ -71,7 +52,8 @@ const BlueCard = ({
     if (currentData) {
       setLiked(isWordLiked(currentData));
     }
-  }, [currentData]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentData, externalIsWordLiked]);
 
   // Handle tap gestures with proper double-tap detection
   const handleTap = (touchX) => {
@@ -281,20 +263,25 @@ const BlueCard = ({
   const toggleLike = () => {
     if (!currentData) return;
 
-    const likedWords = getLikedWords();
+    if (onToggleLike) {
+      const nextLiked = !isWordLiked(currentData);
+      setLiked(nextLiked);
+      onToggleLike(currentData);
+      return;
+    }
+
+    const likedWords = readLocalLikedWords();
     const isCurrentlyLiked = isWordLiked(currentData);
 
     if (isCurrentlyLiked) {
-      // Remove from liked words
       const updatedLikedWords = likedWords.filter(
         (word) => !isSameLike(word, currentData)
       );
-      saveLikedWords(updatedLikedWords);
+      writeLocalLikedWords(updatedLikedWords);
       setLiked(false);
     } else {
-      // Add to liked words
       const updatedLikedWords = [...likedWords, currentData];
-      saveLikedWords(updatedLikedWords);
+      writeLocalLikedWords(updatedLikedWords);
       setLiked(true);
     }
   };
